@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SeatRadar - Admin Login</title>
+    <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="login-page">
+    <div class="login-shell">
+        <div class="login-card">
+            <div class="login-brand">
+                <div class="brand-badge">SR</div>
+                <div>
+                    <h1>SeatRadar Admin</h1>
+                    <p>Masuk untuk mengelola kafe, memantau kapasitas, dan memperbarui data menu.</p>
+                </div>
+            </div>
+
+            <form th:action="@{/login}" action="/login" method="post" class="login-form">
+                <div id="login-error" class="alert alert-danger" style="display:none; margin-bottom:1rem;"></div>
+                <label for="username">Username</label>
+                <input id="username" type="text" name="username" placeholder="Masukkan username" autocomplete="username" required />
+
+                <label for="password">Password</label>
+                <input id="password" type="password" name="password" placeholder="Masukkan password" autocomplete="current-password" required />
+
+                <button type="submit">Masuk Sekarang</button>
+            </form>
+
+            <div class="login-actions" style="margin-top:1rem; display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+                <a href="/" class="btn btn-secondary" style="text-align:center; width:100%; max-width:220px;">Kembali ke Beranda</a>
+            </div>
+
+            <div class="login-footer">
+                <p>Jika Anda adalah super admin atau admin cafe, gunakan kredensial yang telah terdaftar.</p>
+            </div>
+        </div>
+    </div>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('error') === 'true') {
+            const errorBox = document.getElementById('login-error');
+            errorBox.textContent = 'Login gagal. Periksa username dan password Anda.';
+            errorBox.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

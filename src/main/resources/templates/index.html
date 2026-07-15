@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SeatRadar — Temukan Colokan Kosong</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css" />
+    <style>
+        :root{
+            --espresso:#3E2723;
+            --espresso-deep:#2D1B18;
+            --latte:#A1887F;
+            --latte-2:#8D6E63;
+            --warm-bg:#FDFBF7;
+            --charcoal:#212121;
+            --cream:#FEF7EE;
+            --sand:#E8D2C0;
+            --light-beige:#FFF7EF;
+            --shadow-soft:rgba(45,27,24,0.08);
+        }
+        body{
+            background:var(--warm-bg);
+            color:var(--charcoal);
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        .hero-banner{
+            position:relative;
+            background: linear-gradient(135deg, rgba(62,39,35,0.95) 0%, rgba(45,27,24,0.92) 100%);
+            color:white;
+            padding:3rem 2.5rem;
+            border-radius:24px;
+            overflow:hidden;
+            box-shadow:0 24px 60px rgba(45,27,24,0.16);
+        }
+        .hero-banner::before,
+        .hero-banner::after {
+            content:'';
+            position:absolute;
+            border-radius:50%;
+            opacity:.3;
+            pointer-events:none;
+        }
+        .hero-banner::before {
+            width:220px;
+            height:220px;
+            top:-40px;
+            right:-60px;
+            background: radial-gradient(circle, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 65%);
+        }
+        .hero-banner::after {
+            width:180px;
+            height:180px;
+            bottom:-30px;
+            left:-30px;
+            background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 60%);
+        }
+        .hero-title{
+            font-family: 'Playfair Display', serif;
+            color:#FFF9F6;
+            font-size:clamp(2.8rem, 4vw, 4.4rem);
+            line-height:1.02;
+            letter-spacing:0.01em;
+            margin-bottom:1rem;
+        }
+        .lead-description{
+            color:rgba(248,239,234,0.95);
+            font-size:1.05rem;
+            max-width:42rem;
+            line-height:1.85;
+        }
+        .hero-meta {
+            margin-top:1.8rem;
+            display:flex;
+            flex-wrap:wrap;
+            gap:1rem;
+        }
+        .hero-meta span {
+            display:inline-flex;
+            align-items:center;
+            padding:.65rem 1rem;
+            border-radius:999px;
+            background:rgba(255,255,255,0.11);
+            color:#F4E7DC;
+            font-size:.95rem;
+            letter-spacing:.02em;
+        }
+        .hero-banner .btn-outline-light {
+            border-color: rgba(255,255,255,0.75);
+            color: #fff;
+            padding:.9rem 1.6rem;
+            border-radius:999px;
+            transition: background 0.25s ease, transform 0.25s ease;
+        }
+        .hero-banner .btn-outline-light:hover {
+            background: rgba(255,255,255,0.15);
+            transform: translateY(-2px);
+        }
+        .hero-note {
+            margin-top:1.5rem;
+            color:rgba(255,255,255,0.7);
+            font-size:.95rem;
+        }
+        .card-grid{margin-top:1.5rem}
+        .card-kafe{
+            border:0;
+            border-radius:24px;
+            background:rgba(255,255,255,0.92);
+            box-shadow:0 20px 40px rgba(45,27,24,0.08);
+            border:1px solid rgba(255,255,255,0.72);
+            backdrop-filter: blur(10px);
+            overflow:hidden;
+            position:relative;
+            transition:transform .35s ease, box-shadow .35s ease, border-color .35s ease;
+        }
+        .card-kafe::before {
+            content:'';
+            position:absolute;
+            top:-18px;
+            right:-18px;
+            width:90px;
+            height:90px;
+            background: radial-gradient(circle, rgba(161,107,73,0.15) 0%, rgba(161,107,73,0) 70%);
+            pointer-events:none;
+        }
+        .card-kafe:hover {
+            transform: translateY(-10px);
+            box-shadow:0 32px 60px rgba(45,27,24,0.14);
+            border-color:rgba(161,107,73,0.26);
+        }
+        .card-kafe .card-body {
+            background:transparent;
+        }
+        .badge-espresso,
+        .badge-status {
+            background:#fff5eb;
+            color:#3e2723;
+            border:1px solid rgba(161,107,73,0.18);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.55);
+        }
+        .status-pill {
+            display:inline-flex;
+            align-items:center;
+            gap:.4rem;
+            padding:.5rem .85rem;
+            border-radius:999px;
+            font-weight:700;
+            text-transform:uppercase;
+            letter-spacing:.08em;
+            font-size:.8rem;
+        }
+        .status-pill.bg-success {background:#DCEFD8;color:#1C4D2D;}
+        .status-pill.bg-danger {background:#F7D5D1;color:#7A2F24;}
+        .card-desc{color:#5f4334;margin-top:1rem;font-size:.98rem;line-height:1.7;}
+        .btn-outline-brown{
+            border-color:var(--latte);
+            color:var(--espresso-deep);
+            background:rgba(255,255,255,0.92);
+            box-shadow:0 10px 20px rgba(45,27,24,0.08);
+        }
+        .btn-outline-brown:hover{
+            background:var(--latte);
+            color:white;
+        }
+        .sort-label{font-size:.95rem;color:#5d4334;}
+        select.form-select{border-radius:999px;border:1px solid rgba(45,27,24,0.12);box-shadow:0 8px 18px rgba(45,27,24,0.05);}
+        .sort-wrapper{background:rgba(255,255,255,0.82);border-radius:18px;padding:.85rem 1rem;box-shadow:0 16px 30px rgba(45,27,24,0.06);}
+        .hero-shimmer{position:absolute;left:0;right:0;bottom:0;height:180px;background:linear-gradient(180deg,transparent,rgba(255,255,255,0.15));pointer-events:none;}
+        .card-tag{display:inline-flex;align-items:center;padding:.45rem .8rem;border-radius:999px;background:rgba(220,190,165,0.18);color:#5b3a25;font-weight:700;font-size:.82rem;margin-top:.6rem;}
+        .card-footer{margin-top:auto;font-size:.92rem;color:#7a5a49;}
+        .card-takeover{position:absolute;top:1.5rem;left:1.5rem;padding:.7rem 1rem;border-radius:999px;background:rgba(255,255,255,0.12);backdrop-filter:blur(8px);color:#fff;font-size:.82rem;font-weight:700;}
+        .card-highlight{border-color:rgba(161,107,73,0.3);}
+        .reveal-card{opacity:0;transform:translateY(32px);transition:opacity .45s ease,transform .45s ease;}
+        .reveal-card.visible{opacity:1;transform:translateY(0);}
+    </style>
+</head>
+<body>
+<div class="container py-5">
+    <div class="hero-banner mb-5">
+        <div class="hero-shimmer"></div>
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="text-uppercase text-white-50 mb-3" style="letter-spacing:.24em;font-size:.85rem;">SeatRadar exclusive</div>
+                <h1 class="display-5 fw-bold hero-title">Temukan Cafe Sesuai dengan Gaya mu</h1>
+                <p class="lead lead-description mb-3">SeatRadar adalah platform pelacak ketersediaan cafe dan fasilitas colokan kafe secara real-time di Bandung. Dirancang khusus untuk mahasiswa, programmer, dan remote worker yang membutuhkan ruang kerja komunal yang penuh gaya dan fokus.</p>
+                <p class="hero-note">Telusuri kartu kafe artistik ini dan gunakan fitur sortir untuk menemukan suasana terbaik dengan cepat.</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-4 mt-md-0">
+                <a href="/admin-login.html" class="btn btn-outline-light">Masuk Admin</a>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="mb-3">Daftar Kafe</h2>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <!-- Sort Bar (kategori filter dipindah ke halaman detail) -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4 gap-3 sort-wrapper">
+        <div>
+            <div class="fw-semibold">Sortir & temukan</div>
+            <p class="small text-muted mb-0">Temukan lokasi terbaik sesuai gaya kerja Anda.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <label for="sort-price" class="sort-label mb-0">Urutkan:</label>
+            <select id="sort-price" class="form-select form-select-sm" style="min-width:180px">
+                <option value="default">Default</option>
+                <option value="asc">Harga Terendah</option>
+                <option value="desc">Harga Tertinggi</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-2 g-4 card-grid" id="cafes-container">
+        <div class="col" th:each="cafe,iterStat : ${cafes}" th:attr="data-order=${iterStat.index}">
+            <div class="card card-kafe h-100" th:data-categories="${cafe.dataCategories}" th:data-min-price="${cafe.minPrice}" th:attrappend="data-order=${iterStat.index}">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <a th:href="@{'/cafe/' + ${cafe.id}}" class="text-decoration-none">
+                                <h5 class="card-title mb-1" th:text="${cafe.namaKafe}">Nama Kafe</h5>
+                            </a>
+                            <p class="text-muted small mb-2" th:text="${cafe.lokasi}">Lokasi</p>
+                            <div class="d-flex flex-wrap gap-2 mb-2">
+                                <span class="card-tag" th:text="${cafe.suasana}">Suasana</span>
+                            </div>
+                            <p class="card-desc" th:switch="${cafe.namaKafe}">
+                                <span th:case="'Jurnal Risa Coffee Dago'">Kafe berarsitektur estetik dengan suasana sejuk khas Dago. Cocok untuk diskusi kelompok, rapat kecil, atau menikmati kopi susu legendaris sambil menyelesaikan tugas kuliah.</span>
+                                <span th:case="'Blue Doors Saparua'">Surga tersembunyi berkonsep vintage-industrial yang menawarkan ketenangan ekstra—ideal bagi yang butuh fokus tinggi.</span>
+                                <span th:case="'Kyomi Space'">Nyaman seperti rumah tradisional Jepang, dikelilingi pepohonan rindang—sempurna untuk sesi coding panjang.</span>
+                                <span th:case="'Wiki Koffie Braga'">Bertempat di bangunan kolonial bersejarah; kafe legendaris yang ramah di kantong mahasiswa dengan suasana hidup hingga larut malam.</span>
+                                <span th:case="'Umar Kopi'">Rumah klasik yang disulap jadi ruang komunal hangat—homey dan akrab seperti bekerja di ruang tamu sendiri.</span>
+                                <span th:case="'Marka Coffee &amp; Kitchen'">Kafe modern minimalis ramah pekerja remote, meja komunal besar dan pencahayaan terang untuk kolaborasi proyek.</span>
+                                <span th:case="'KuroKoffee'">Estetika minimalis ala Jepang modern, area indoor ber-AC dengan stopkontak di hampir setiap sudut.</span>
+                                <span th:case="'Nimna Book Cafe'">Menggabungkan kedai kopi dengan perpustakaan mini yang tenang—aturan volume rendah membuatnya ideal untuk tugas akademik.</span>
+                                <span th:case="'Moist Coffee'">Pop-modern, dinamis, dan fleksibel—cocok untuk nugas kelompok, tukar ide, atau nongkrong santai.</span>
+                                <span th:case="'Teduh Coffee'">Pengalaman nugas di ruang terbuka di bawah pohon pinus—udara asri dan pemandangan hijau yang menenangkan.</span>
+                                <span th:case="'Bali Coffee House'">Kafe pantai dengan udara tropis dan koneksi stabil—pilihan pas untuk kerja remote setelah berjalan-jalan di Kuta.</span>
+                                <span th:case="*" th:text="${cafe.suasana}"></span>
+                            </p>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge status-pill text-white" th:classappend="${cafe.statusPenuh} ? ' bg-danger' : ' bg-success'" th:text="${cafe.statusPenuh} ? 'Penuh' : 'Tersedia'"></span>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 mb-3 p-3 rounded-4 bg-white shadow-sm d-flex justify-content-between align-items-center">
+                        <div>
+                            <small class="text-muted">Colokan tersedia</small>
+                            <div class="h4 mb-0" th:text="${cafe.totalColokanTersedia}">0</div>
+                        </div>
+                        <div class="text-end">
+                            <a th:href="@{'/cafe/' + ${cafe.id}}" class="btn btn-outline-brown">Lihat Detail</a>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto card-footer">
+                        <div>Jam buka: <span th:text="${cafe.jamBuka}">08:00</span> — <span th:text="${cafe.jamTutup}">21:00</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function(){
+            const sortSelect = document.getElementById('sort-price');
+            const container = document.getElementById('cafes-container');
+            const cards = Array.from(container.querySelectorAll('.card'));
+            const originalOrder = cards.map(card=>card.closest('.col'));
+
+            cards.forEach(card=>{
+                card.classList.add('reveal-card');
+                setupCardInteraction(card);
+            });
+
+            const observer = new IntersectionObserver((entries)=>{
+                entries.forEach(entry=>{
+                    if(entry.isIntersecting){
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            },{threshold:0.2});
+
+            cards.forEach(card=>observer.observe(card));
+
+            function setupCardInteraction(card){
+                card.addEventListener('mousemove', (event)=>{
+                    const rect = card.getBoundingClientRect();
+                    const x = (event.clientX - rect.left) / rect.width - 0.5;
+                    const y = (event.clientY - rect.top) / rect.height - 0.5;
+                    const tiltX = y * 2.5;
+                    const tiltY = x * 3.5;
+                    card.style.transform = `perspective(900px) translate3d(${x * 4}px, ${y * 6}px, 0) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+                    card.style.transition = 'transform 0.18s ease-out';
+                });
+                card.addEventListener('mouseleave', ()=>{
+                    card.style.transform = '';
+                });
+            }
+
+            function sortByPrice(order){
+                const cols = Array.from(container.querySelectorAll('.col'));
+                if(order === 'default'){
+                    originalOrder.forEach(c=>container.appendChild(c));
+                } else {
+                    cols.sort((a,b)=>{
+                        const pa = parseInt(a.querySelector('.card')?.dataset.minPrice || '0');
+                        const pb = parseInt(b.querySelector('.card')?.dataset.minPrice || '0');
+                        return order === 'asc' ? pa - pb : pb - pa;
+                    });
+                    cols.forEach(c=>container.appendChild(c));
+                }
+                cols.forEach((c, index)=>{
+                    const card = c.querySelector('.card');
+                    card.style.transition = 'transform .4s ease, opacity .4s ease';
+                    card.style.opacity = '0.82';
+                    card.style.transform = 'translateY(10px)';
+                    setTimeout(()=>{
+                        card.style.opacity = '1';
+                        card.style.transform = '';
+                    }, 80 + index * 20);
+                });
+            }
+
+            sortSelect.addEventListener('change', (e)=> sortByPrice(e.target.value));
+        })();
+    </script>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

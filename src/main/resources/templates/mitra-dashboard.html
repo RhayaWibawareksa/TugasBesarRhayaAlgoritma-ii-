@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SeatRadar - Dashboard Mitra</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<div class="container py-5">
+    <section class="mitra-hero mb-5 shadow-lg">
+        <div class="hero-grid">
+            <div>
+                <p class="eyebrow">Mitra Dashboard</p>
+                <h1 class="hero-title">Kelola Kafe Anda dengan Elegan</h1>
+                <p class="hero-text">Akses eksklusif untuk memperbarui menu, memantau colokan, dan menjaga kafe tetap premium. Semua perubahan hanya berlaku di kafe yang ditugaskan untuk akun ini.</p>
+            </div>
+            <div class="hero-actions align-items-end">
+                <div class="hero-meta text-end">
+                    <span>Login sebagai</span>
+                    <strong th:text="${username}">Mitra</strong>
+                </div>
+                <a href="/admin-login.html" class="btn btn-secondary btn-pill">Logout</a>
+            </div>
+        </div>
+    </section>
+
+    <div th:if="${successMessage}" class="alert alert-success mb-4" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger mb-4" th:text="${errorMessage}"></div>
+
+    <div class="row g-4">
+        <aside class="col-12 col-lg-4">
+            <div class="panel-card h-100">
+                <div class="panel-header mb-4">
+                    <h2 class="panel-title">Kafe Anda</h2>
+                    <p class="panel-subtitle">Detail dan menu</p>
+                </div>
+
+                <div th:if="${cafes.empty}" class="empty-state p-4 rounded-4 bg-white border">
+                    <p class="mb-0 text-muted">Tidak ada kafe yang ditetapkan untuk akun Anda.</p>
+                </div>
+
+                <div th:each="cafe : ${cafes}" class="cafe-card mb-3">
+                    <div class="cafe-card-body d-flex flex-column gap-3">
+                        <div>
+                            <h3 class="cafe-name mb-1" th:text="${cafe.namaKafe}">Nama Kafe</h3>
+                            <p class="cafe-location mb-3" th:text="${cafe.lokasi}">Lokasi Kafe</p>
+                            <div class="info-chip-group">
+                                <span class="info-chip">Colokan: <strong th:text="${cafe.totalColokanTersedia}">0</strong></span>
+                                <span class="info-chip">Status: <strong th:text="${cafe.statusPenuh} ? 'Penuh' : 'Tersedia'">Tersedia</strong></span>
+                            </div>
+                        </div>
+                        <a th:href="@{'/mitra/dashboard/' + ${cafe.id}}" class="btn btn-primary btn-sm align-self-start">Kelola Kafe</a>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="col-12 col-lg-8">
+            <div class="panel-card h-100">
+                <div class="panel-header mb-4 d-flex flex-column flex-md-row justify-content-between align-items-start gap-3">
+                    <div>
+                        <h2 class="panel-title">Tempat Mengelola</h2>
+                        <p class="panel-subtitle" th:if="${cafe != null}">Anda sedang mengelola kafe <strong th:text="${cafe.namaKafe}">Nama Kafe</strong>. Semua aktivitas di bawah ini akan diterapkan pada kafe tersebut.</p>
+                        <p class="panel-subtitle" th:if="${cafe == null}">Silakan pilih perbarui info colokan dan menu dengan data terbaru.</p>
+                    </div>
+                    <span class="badge badge-brown" th:text="${cafe != null} ? 'Sedang Mengelola' : 'Akses Terbatas'">Akses Terbatas</span>
+                </div>
+
+                <div th:if="${cafe == null}">
+                    <div class="dashboard-empty p-4 rounded-4 bg-white border text-center">
+                        <h3 class="mb-3">PETUNJUK</h3>
+                        <p class="text-muted">Silakan klik tombol "Kelola Kafe" di sisi kiri untuk mulai mengelola menu dan colokan.</p>
+                    </div>
+                </div>
+
+                <div th:if="${cafe != null}" class="d-flex flex-column gap-4">
+                    <section class="card-summary p-4 rounded-4 bg-brown-soft border border-opacity-10">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-4">
+                            <div>
+                                <h3 class="summary-title mb-2" th:text="${cafe.namaKafe}">Nama Kafe</h3>
+                                <p class="text-muted mb-0" th:text="${cafe.lokasi}">Lokasi Kafe</p>
+                            </div>
+                            <div class="info-chip-group">
+                                <span class="info-chip">Colokan: <strong th:text="${cafe.totalColokanTersedia}">0</strong></span>
+                                <span class="info-chip">WiFi: <strong th:text="${cafe.kecepatanWifi}">-</strong></span>
+                                <span class="info-chip">Status: <strong th:text="${cafe.statusPenuh} ? 'Penuh' : 'Tersedia'">Tersedia</strong></span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <form th:action="@{/mitra/cafe/update-colokan}" method="post" class="card p-4 rounded-4 bg-white border">
+                        <h3 class="form-title mb-3">Perbarui Informasi Colokan</h3>
+                        <input type="hidden" name="cafeId" th:value="${cafe.id}" />
+                        <div class="form-field">
+                            <label for="totalColokanTersedia">Total Colokan Tersedia</label>
+                            <input id="totalColokanTersedia" name="totalColokanTersedia" type="number" min="0" th:value="${cafe.totalColokanTersedia}" />
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-3">Simpan Colokan</button>
+                    </form>
+
+                    <section class="card p-4 rounded-4 bg-white border">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h3 class="form-title mb-1">Menu Kafe</h3>
+                                <p class="text-muted mb-0">Kelola daftar menu yang tersedia di kafe Anda.</p>
+                            </div>
+                        </div>
+                        <div th:if="${menus.empty}" class="text-muted mb-3">Belum ada menu terdaftar.</div>
+                        <div th:each="menu : ${menus}" class="menu-row d-flex flex-column flex-md-row justify-content-between align-items-start gap-3 p-3 mb-3 rounded-4 bg-cream border">
+                            <div>
+                                <div class="fw-bold" th:text="${menu.namaMenu}">Nama Menu</div>
+                                <div class="text-muted small" th:text="${menu.kategori}">Kategori</div>
+                            </div>
+                            <div class="text-end">
+                                <div class="text-brown-dark mb-2" th:text="${menu.harga} + ' IDR'">0 IDR</div>
+                                <form th:action="@{/mitra/menu/hapus}" method="post">
+                                    <input type="hidden" name="menuId" th:value="${menu.id}" />
+                                    <input type="hidden" name="cafeId" th:value="${cafe.id}" />
+                                    <button type="submit" class="btn btn-outline-brown btn-sm">Hapus</button>
+                                </form>
+                            </div>
+                        </div>
+                    </section>
+
+                    <form th:action="@{/mitra/menu/tambah}" method="post" class="card p-4 rounded-4 bg-white border menu-add-form">
+                        <h3 class="form-title mb-3">Tambah Menu Baru</h3>
+                        <input type="hidden" name="cafeId" th:value="${cafe.id}" />
+                        <div class="form-field">
+                            <label for="namaMenu">Nama Menu</label>
+                            <input id="namaMenu" name="namaMenu" type="text" placeholder="Contoh: Cappuccino" required />
+                        </div>
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label for="harga">Harga</label>
+                                <input id="harga" name="harga" type="number" min="0" placeholder="10000" required />
+                            </div>
+                            <div class="form-field">
+                                <label for="kategori">Kategori</label>
+                                <input id="kategori" name="kategori" type="text" placeholder="Food / Drink" required />
+                            </div>
+                        </div>
+                        <div class="form-field">
+                            <label for="deskripsi">Deskripsi</label>
+                            <textarea id="deskripsi" name="deskripsi" rows="3" placeholder="Tambahkan keterangan singkat"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-3">Tambah Menu</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

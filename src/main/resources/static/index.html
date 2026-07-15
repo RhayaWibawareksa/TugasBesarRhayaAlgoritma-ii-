@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SeatRadar - Cafe Sekitar ULBI</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; margin: 0; padding: 20px; color: #333; }
+        .header { text-align: center; padding: 40px 20px; background: white; border-radius: 20px; margin-bottom: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .cafe-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; max-width: 1000px; margin: auto; }
+        .cafe-card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: transform 0.2s; }
+        .cafe-card:hover { transform: scale(1.02); }
+        .cafe-card h3 { margin-top: 0; color: #2563eb; }
+        .btn-link { display: inline-block; margin-top: 15px; padding: 10px 20px; background: #2563eb; color: white; text-decoration: none; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Selamat Datang di SeatRadar! ☕</h1>
+        <p>Temukan cafe paling nyaman dan cek ketersediaan kursi di sekitar area kampus ULBI.</p>
+    </div>
+
+    <h2 style="text-align: center;">Rekomendasi Cafe</h2>
+    
+    <div class="cafe-grid">
+        <div class="cafe-card">
+            <h3>Logic Coffee</h3>
+            <p>Tempat yang tenang, koneksi stabil, dan suasana yang mendukung untuk belajar.</p>
+            <a href="detail.html?cafe=logiccoffee" class="btn-link">Lihat Menu & Kursi</a>
+        </div>
+        
+        <div class="cafe-card">
+            <h3>Blue Turtle</h3>
+            <p>Cafe cozy di area Sarijadi dengan suasana santai dan variasi menu menarik.</p>
+            <a href="detail.html?cafe=blueturtle" class="btn-link">Lihat Menu & Kursi</a>
+        </div>
+    </div>
+
+</body>
+</html>

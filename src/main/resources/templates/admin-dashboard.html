@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Dashboard Super Admin — SeatRadar</title>
+    <meta name="description" content="Panel admin SeatRadar untuk mengelola kafe, mitra, dan data operasional."/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="/css/style.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body class="admin-body">
+
+<div class="admin-layout">
+
+    <!-- ========== SIDEBAR ========== -->
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-brand">
+            <div class="brand-icon">SR</div>
+            <div class="brand-text">
+                <h2>SeatRadar</h2>
+                <p>Admin Panel</p>
+            </div>
+        </div>
+
+        <!-- Overview -->
+        <div class="admin-sidebar-section">
+            <div class="admin-sidebar-section-title">Overview</div>
+            <ul class="admin-sidebar-nav">
+                <li><a href="/admin/dashboard" class="active">
+                    <span class="nav-icon">📊</span> Dashboard
+                </a></li>
+                <li><a href="#analitik" onclick="event.preventDefault(); document.getElementById('analitik').scrollIntoView({behavior:'smooth'})">
+                    <span class="nav-icon">📈</span> Analitik
+                </a></li>
+            </ul>
+        </div>
+
+        <!-- Manajemen Kafe -->
+        <div class="admin-sidebar-section">
+            <div class="admin-sidebar-section-title">Manajemen Kafe</div>
+            <ul class="admin-sidebar-nav">
+                <li><a href="/">
+                    <span class="nav-icon">☕</span> Semua Kafe
+                    <span class="nav-badge" th:text="${totalCafeCount}">0</span>
+                </a></li>
+                <li><a href="/admin/mitra">
+                    <span class="nav-icon">👥</span> Kelola Mitra
+                    <span class="nav-badge" th:text="${totalMitra}">0</span>
+                </a></li>
+            </ul>
+        </div>
+
+
+        <div class="admin-sidebar-bottom">
+            <form action="/logout" method="post" style="margin:0">
+                <button type="submit" class="btn-back">
+                    ← Kembali ke Feed Publik
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- ========== TOP HEADER ========== -->
+    <header class="admin-header">
+        <div class="admin-header-left">
+            <span class="header-icon">🏠</span>
+            <strong>Panel Admin — SeatRadar</strong>
+            <span>/</span>
+            <span>Dashboard</span>
+        </div>
+        <div class="admin-header-right">
+            <span class="header-time">
+                🕐 <span id="headerTime" th:text="${lastLogin}">--:--</span>
+            </span>
+            <div class="admin-user-info">
+                <div class="admin-avatar">SA</div>
+                <strong th:text="${username}">Super Admin</strong>
+                <span class="role-badge">ROOT</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <main class="admin-main">
+
+        <!-- Warning Banner -->
+        <div class="admin-warning-banner">
+            <div class="warning-icon">⚠</div>
+            <div>
+                <strong>AKSES TERBATAS</strong> — Halaman ini bersifat rahasia dan hanya untuk administrator resmi. 
+                Semua aktivitas di halaman ini dicatat dalam log sistem. 
+                Jika Anda bukan admin, segera <a href="/">kembali ke halaman utama</a>.
+            </div>
+        </div>
+
+        <!-- Stat Cards -->
+        <div class="admin-stats-row">
+            <!-- Total Kafe -->
+            <div class="admin-stat-card">
+                <div class="stat-icon blue">☕</div>
+                <div class="stat-value" th:text="${totalCafeCount}">0</div>
+                <div class="stat-title">Total Kafe Terdaftar</div>
+                <div class="stat-sub">
+                    <span class="sub-icon">↑</span>
+                    <span th:text="${activeCafeCount + ' tersedia'}">0 tersedia</span>
+                </div>
+            </div>
+
+            <!-- Total Mitra -->
+            <div class="admin-stat-card">
+                <div class="stat-icon purple">👥</div>
+                <div class="stat-value" th:text="${totalMitra}">0</div>
+                <div class="stat-title">Total Mitra Terdaftar</div>
+                <div class="stat-sub">
+                    <span class="sub-icon">●</span>
+                    <span th:text="${totalMitra + ' sudah terdaftar'}">0 sudah terdaftar</span>
+                </div>
+            </div>
+
+            <!-- Kafe Tersedia -->
+            <div class="admin-stat-card">
+                <div class="stat-icon green">✅</div>
+                <div class="stat-value" th:text="${activeCafeCount}">0</div>
+                <div class="stat-title">Kafe Tersedia</div>
+                <div class="stat-sub">
+                    <span class="sub-icon">↑</span>
+                    <span th:text="${totalPlugsAvailable + ' colokan tersedia'}">0 colokan tersedia</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Section -->
+        <div class="admin-analytics-panel" id="analitik">
+            <div class="admin-analytics-header">
+                <h3>📊 Analitik</h3>
+                <div class="analytics-right" style="display:flex;align-items:center;gap:0.75rem;color:#8b949e;font-size:0.82rem;">
+                    <span>Ringkasan data kafe &amp; colokan</span>
+                    <div class="analytics-tabs">
+                        <button class="active" onclick="updateChart('week')">7 Hari</button>
+                        <button onclick="updateChart('month')">30 Hari</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-analytics-body">
+                <!-- Chart -->
+                <div class="admin-chart-area">
+                    <canvas id="adminChart"></canvas>
+                </div>
+
+                <!-- Top Lists -->
+                <div class="admin-top-lists">
+                    <div class="admin-top-list">
+                        <h4>🏆 Top Kafe (Colokan Terbanyak)</h4>
+                        <ul>
+                            <li th:each="cafe : ${topCafes}">
+                                <strong th:text="${cafe.namaKafe}">Nama Kafe</strong>
+                                — <span th:text="${cafe.totalColokanTersedia + ' colokan'}">0 colokan</span>
+                                <span th:if="${cafe.statusPenuh}" style="color:#f85149;"> (Penuh)</span>
+                                <span th:unless="${cafe.statusPenuh}" style="color:#3fb950;"> (Tersedia)</span>
+                            </li>
+                            <li th:if="${topCafes.empty}" style="color:#484f58;">Belum ada kafe terdaftar</li>
+                        </ul>
+                    </div>
+
+                    <div class="admin-top-list">
+                        <h4>📋 Ringkasan Operasional</h4>
+                        <ul>
+                            <li>Rata-rata colokan/kafe — <strong th:text="${averagePlugs}">0.0</strong></li>
+                            <li>Total colokan tersedia — <strong th:text="${totalPlugsAvailable}">0</strong></li>
+                            <li>Mitra terdaftar — <strong th:text="${totalMitra}">0</strong></li>
+                            <li>Kafe tersedia — <strong th:text="${activeCafeCount}">0</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script>
+// --- Live Clock ---
+function updateClock() {
+    const now = new Date();
+    const formatted = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const el = document.getElementById('headerTime');
+    if (el) el.textContent = formatted;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// --- Chart.js ---
+const ctx = document.getElementById('adminChart');
+if (ctx) {
+    const labels7 = [];
+    const data7 = [];
+    for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        labels7.push(d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }));
+        // Simulated data: random activity between 0 and totalCafe * 2
+        const totalCafe = parseInt('[[${totalCafeCount}]]') || 3;
+        data7.push(Math.max(0, Math.round(Math.random() * totalCafe * 0.8 + totalCafe * 0.2)));
+    }
+
+    const gradient = ctx.getContext('2d');
+    const grad = gradient.createLinearGradient(0, 0, 0, 240);
+    grad.addColorStop(0, 'rgba(212, 165, 93, 0.3)');
+    grad.addColorStop(1, 'rgba(212, 165, 93, 0.0)');
+
+    const chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels7,
+            datasets: [{
+                label: 'Aktivitas Kafe',
+                data: data7,
+                borderColor: '#d4a45d',
+                backgroundColor: grad,
+                borderWidth: 2.5,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 3,
+                pointBackgroundColor: '#d4a45d',
+                pointBorderColor: '#1a1208',
+                pointBorderWidth: 2,
+                pointHoverRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#2d1f18',
+                    titleColor: '#f5e6d3',
+                    bodyColor: '#c4a877',
+                    borderColor: 'rgba(212, 165, 93, 0.3)',
+                    borderWidth: 1,
+                    cornerRadius: 8,
+                    padding: 10
+                }
+            },
+            scales: {
+                x: {
+                    grid: { color: 'rgba(212, 165, 93, 0.08)' },
+                    ticks: { color: '#a87d3c', font: { size: 11 } }
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(212, 165, 93, 0.08)' },
+                    ticks: { color: '#a87d3c', font: { size: 11 } }
+                }
+            }
+        }
+    });
+
+    // Tab switching
+    window.updateChart = function(period) {
+        const tabs = document.querySelectorAll('.analytics-tabs button');
+        tabs.forEach(b => b.classList.remove('active'));
+        event.target.classList.add('active');
+
+        const newLabels = [];
+        const newData = [];
+        const days = period === 'week' ? 7 : 30;
+        const totalCafe = parseInt('[[${totalCafeCount}]]') || 3;
+
+        for (let i = days - 1; i >= 0; i--) {
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            newLabels.push(d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }));
+            newData.push(Math.max(0, Math.round(Math.random() * totalCafe * 0.8 + totalCafe * 0.2)));
+        }
+
+        chart.data.labels = newLabels;
+        chart.data.datasets[0].data = newData;
+        chart.update('active');
+    };
+}
+</script>
+
+</body>
+</html>

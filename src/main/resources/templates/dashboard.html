@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>SeatRadar - Dashboard Kafe ULBI</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"
+            integrity="sha384-GtvWj8JILR8JZfNPSi8W+Q5midq5DfzlNJu0ARhY8X0Q0kLMa0go2lAQ4uO0d+4v" crossorigin="anonymous"/>
+        <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+        <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<div class="container py-5">
+    <div class="hero-banner mb-5">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <span class="badge bg-white text-primary mb-3">SeatRadar</span>
+                <h1 class="display-5 fw-bold mb-2">SeatRadar</h1>
+                <p class="lead mb-0">Pantau kapasitas, colokan, dan suasana kafe secara cepat.</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-4 mt-md-0">
+                <a href="/admin-login.html" class="btn btn-outline-light">Admin Login</a>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert alert-danger shadow-sm mb-4" th:text="${errorMessage}"></div>
+
+    <div th:if="${cafes == null or cafes.empty}" class="alert alert-info shadow-sm mb-4">
+        Tidak ada data kafe. Coba jalankan `db/init.sql` di phpMyAdmin untuk memasukkan sampel data.
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-2 g-4">
+        <div class="col" th:each="cafe : ${cafes}">
+            <div class="card card-kafe shadow-sm h-100">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h5 class="card-title fw-bold mb-1" th:text="${cafe.namaKafe}">Nama Kafe</h5>
+                            <p class="text-muted small mb-2" th:text="${cafe.lokasi}">Lokasi</p>
+                            <span class="badge bg-brown-soft text-brown-dark" th:text="${cafe.suasana}">Suasana</span>
+                        </div>
+                        <span class="badge status-pill text-white" th:classappend="${cafe.statusPenuh} ? ' bg-danger' : ' bg-success'" th:text="${cafe.statusPenuh} ? 'Penuh' : 'Tersedia'">Status</span>
+                    </div>
+
+                    <div class="mb-4 p-3 rounded-3 bg-white shadow-sm">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <span class="text-muted small">Colokan tersedia</span>
+                                <h3 class="mb-0" th:text="${cafe.totalColokanTersedia}">0</h3>
+                            </div>
+                            <div class="text-end">
+                                <i class="bi bi-plug-fill icon-brown" style="font-size:30px;" aria-hidden="true"></i>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-3 text-muted small">
+                            <span th:text="${cafe.statusPenuh} ? 'Kapasitas penuh' : 'Kafe masih tersedia'"></span>
+                            <span>|</span>
+                            <span th:text="${cafe.totalColokanTersedia} + ' colokan'"></span>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto small text-muted">
+                        <div><i class="bi bi-clock-fill me-1 icon-brown" aria-hidden="true"></i>Jam buka: <span th:text="${cafe.jamBuka}">08:00</span> — <span th:text="${cafe.jamTutup}">21:00</span></div>
+                        <div><i class="bi bi-wifi me-1 icon-brown" aria-hidden="true"></i>Wi‑Fi: <span th:text="${cafe.kecepatanWifi}">—</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-GYPr0cLDRTCq+yttKXR0uFiShCsqO8e7sbvxmS6G5xLyfQeAjPgbQwuZfO5SmUEj"
+        crossorigin="anonymous"></script>
+</body>
+</html>

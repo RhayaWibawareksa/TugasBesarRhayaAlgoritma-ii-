@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:text="${cafe != null} ? ${cafe.namaKafe} + ' — Detail' : 'Kafe tidak ditemukan'">Detail Kafe</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css" />
+    <style>
+        :root {
+            --espresso: #3E2723;
+            --espresso-deep: #2D1B18;
+            --latte: #A1887F;
+            --latte-2: #8D6E63;
+            --warm-bg: #FBF5EE;
+            --paper: #FFF8F1;
+            --charcoal: #31241D;
+            --soft-gray: #7A695F;
+        }
+        body {
+            background: linear-gradient(180deg, #fffdfa 0%, var(--warm-bg) 100%);
+            color: var(--charcoal);
+        }
+        .hero-img {
+            width: 100%;
+            height: 360px;
+            object-fit: cover;
+            border-radius: 24px;
+            box-shadow: 0 24px 60px rgba(45, 27, 24, 0.12);
+        }
+        .detail-header {
+            border-radius: 24px;
+            background: var(--paper);
+            box-shadow: 0 18px 48px rgba(45, 27, 24, 0.08);
+            padding: 2rem;
+        }
+        .detail-header h2 {
+            font-size: 2.6rem;
+            letter-spacing: -0.04em;
+        }
+        .detail-header p {
+            color: var(--soft-gray);
+        }
+        .badge-status {
+            padding: .75rem 1rem;
+            font-size: .95rem;
+            font-weight: 700;
+            border-radius: 1rem;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+        }
+        .info-card {
+            border: none;
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: 0 16px 36px rgba(45, 27, 24, 0.06);
+        }
+        .info-card h6 {
+            color: var(--espresso-deep);
+            font-weight: 700;
+        }
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: .85rem 0;
+            border-bottom: 1px solid #F2E7DE;
+        }
+        .info-item:last-child { border-bottom: none; }
+        .info-key { color: var(--soft-gray); }
+        .info-value { font-weight: 700; color: var(--espresso-deep); }
+        .badge-pill {
+            border-radius: 999px;
+            padding: .65rem 1rem;
+        }
+        .badge-available { background: #E6F4EB; color: #176F43; }
+        .badge-full { background: #FDE9E9; color: #A42A2A; }
+        .detail-desc { color: var(--soft-gray); line-height: 1.75; }
+        .btn-outline-brown { border-color: var(--latte-2); color: var(--espresso-deep); background: transparent; }
+        .btn-brown { background: var(--espresso-deep); color: #fff; border: none; }
+        .menu-item { padding: 1rem; border-radius: 18px; margin-bottom: 1rem; background: #fff; box-shadow: 0 12px 28px rgba(45, 27, 24, 0.06); }
+        .menu-item img { width: 64px; height: 64px; object-fit: cover; border-radius: 16px; }
+        .menu-item-title { font-weight: 700; margin-bottom: .25rem; }
+        .menu-item-subtitle { color: var(--soft-gray); font-size: .95rem; }
+        .menu-item-price { font-weight: 700; color: var(--espresso-deep); }
+        .kategori-btn-group .btn { border-radius: 999px; min-width: 130px; }
+        .menu-column { transition: opacity .25s ease, transform .25s ease; opacity: 1; }
+        .menu-column.hidden { opacity: 0; transform: translateY(-8px); }
+        .detail-actions a { text-decoration: none; }
+        @media (max-width: 767.98px) {
+            .detail-header { padding: 1.5rem; }
+            .detail-header h2 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container py-5">
+    <div class="mb-4">
+        <a href="/" class="btn btn-link text-decoration-none text-muted">← Kembali ke Daftar</a>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert alert-warning" th:text="${errorMessage}"></div>
+
+    <div th:if="${cafe != null}">
+        <div class="detail-header mb-5">
+            <div th:if="${cafe.gambarUrl != null}" class="mb-4">
+                <img th:src="${cafe.gambarUrl}" alt="Gambar kafe" class="hero-img w-100">
+            </div>
+            <div class="row gy-4 align-items-center">
+                <div class="col-lg-8">
+                    <h2 th:text="${cafe.namaKafe}">Nama Kafe</h2>
+                    <p class="detail-desc mb-3" th:text="${cafe.suasana}">Suasana</p>
+                    <p class="mb-1"><strong>Lokasi:</strong> <span th:text="${cafe.lokasi}">Alamat</span></p>
+                    <p class="mb-0"><strong>Kontak:</strong> <a th:href="${cafe.whatsappUrl}" target="_blank" rel="noopener" class="text-decoration-none" th:text="${cafe.whatsappUrl} != null ? 'Chat via WhatsApp' : 'Tidak tersedia'"></a></p>
+                </div>
+                <div class="col-lg-4 text-lg-end detail-actions">
+                    <div class="mb-3">
+                        <span class="badge badge-pill" th:classappend="${cafe.statusPenuh} ? ' badge-full' : ' badge-available'" th:text="${cafe.statusPenuh} ? 'Penuh' : 'Tersedia'"></span>
+                    </div>
+                    <a th:href="${cafe.whatsappUrl}" target="_blank" rel="noopener" class="btn btn-brown btn-lg" th:if="${cafe.whatsappUrl != null}">Pesan Sekarang</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row gx-4 gy-4 mb-5">
+            <div class="col-md-4">
+                <div class="info-card p-4">
+                    <h6>Jam Operasional</h6>
+                    <div class="info-item"><span class="info-key">Buka</span><span class="info-value" th:text="${cafe.jamBuka}">08:00</span></div>
+                    <div class="info-item"><span class="info-key">Tutup</span><span class="info-value" th:text="${cafe.jamTutup}">21:00</span></div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="info-card p-4">
+                    <h6>Fasilitas</h6>
+                    <div class="info-item"><span class="info-key">Wi‑Fi</span><span class="info-value" th:text="${cafe.kecepatanWifi}">Kecepatan</span></div>
+                    <div class="info-item"><span class="info-key">Colokan</span><span class="info-value" th:text="${cafe.totalColokanTersedia}">0</span></div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="info-card p-4">
+                    <h6>Suasana</h6>
+                    <p class="detail-desc mb-0" th:text="${cafe.suasana}">Suasana kafe yang nyaman dan tenang.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card p-4 mb-5 info-card">
+            <div class="d-flex justify-content-between align-items-center flex-column flex-md-row gap-3 mb-4">
+                <div>
+                    <h5 class="mb-1">Menu Kafe</h5>
+                    <p class="detail-desc mb-0">Filter menu untuk melihat semua makanan dan minuman.</p>
+                </div>
+                <div class="kategori-btn-group btn-group" role="group" aria-label="Filter kategori">
+                    <button id="filter-all" type="button" class="btn btn-outline-brown btn-sm">Semua</button>
+                    <button id="filter-food" type="button" class="btn btn-outline-brown btn-sm">Makanan</button>
+                    <button id="filter-drink" type="button" class="btn btn-outline-brown btn-sm">Minuman</button>
+                </div>
+            </div>
+            <div class="row gx-4">
+                <div id="foods-col" class="col-lg-6 menu-column">
+                    <h6 class="mb-3">Makanan</h6>
+                    <div>
+                        <div th:if="${foodMenus.empty}" class="text-muted">Tidak ada menu makanan.</div>
+                        <div th:each="menu : ${foodMenus}" class="menu-item d-flex align-items-center gap-3">
+                            <img th:if="${menu.gambarMenuUrl != null}" th:src="${menu.gambarMenuUrl}" alt="Menu" />
+                            <div class="flex-grow-1">
+                                <div class="menu-item-title" th:text="${menu.namaMenu}">Nama Menu</div>
+                                <div class="menu-item-subtitle" th:text="${menu.deskripsi != null} ? menu.deskripsi : 'Tidak ada deskripsi.'">Deskripsi menu</div>
+                            </div>
+                            <div class="menu-item-price" th:text="'Rp ' + ${menu.harga}">Rp 0</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="drinks-col" class="col-lg-6 menu-column">
+                    <h6 class="mb-3">Minuman</h6>
+                    <div>
+                        <div th:if="${drinkMenus.empty}" class="text-muted">Tidak ada menu minuman.</div>
+                        <div th:each="menu : ${drinkMenus}" class="menu-item d-flex align-items-center gap-3">
+                            <img th:if="${menu.gambarMenuUrl != null}" th:src="${menu.gambarMenuUrl}" alt="Menu" />
+                            <div class="flex-grow-1">
+                                <div class="menu-item-title" th:text="${menu.namaMenu}">Nama Menu</div>
+                                <div class="menu-item-subtitle" th:text="${menu.deskripsi != null} ? menu.deskripsi : 'Tidak ada deskripsi.'">Deskripsi menu</div>
+                            </div>
+                            <div class="menu-item-price" th:text="'Rp ' + ${menu.harga}">Rp 0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${cafe == null}">
+        <div class="alert alert-info">Kafe tidak ditemukan.</div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    (function() {
+        const btnAll = document.getElementById('filter-all');
+        const btnFood = document.getElementById('filter-food');
+        const btnDrink = document.getElementById('filter-drink');
+        const foodsCol = document.getElementById('foods-col');
+        const drinksCol = document.getElementById('drinks-col');
+
+        function setActive(clicked) {
+            [btnAll, btnFood, btnDrink].forEach(btn => {
+                btn.classList.remove('btn-brown');
+                btn.classList.add('btn-outline-brown');
+            });
+            clicked.classList.remove('btn-outline-brown');
+            clicked.classList.add('btn-brown');
+        }
+
+        function hideColumn(col) {
+            if (!col) return;
+            col.classList.add('hidden');
+            col.style.display = 'none';
+        }
+
+        function showColumn(col) {
+            if (!col) return;
+            col.style.display = '';
+            void col.offsetWidth;
+            col.classList.remove('hidden');
+        }
+
+        btnAll.addEventListener('click', function() {
+            setActive(btnAll);
+            showColumn(foodsCol);
+            showColumn(drinksCol);
+        });
+
+        btnFood.addEventListener('click', function() {
+            setActive(btnFood);
+            showColumn(foodsCol);
+            hideColumn(drinksCol);
+        });
+
+        btnDrink.addEventListener('click', function() {
+            setActive(btnDrink);
+            showColumn(drinksCol);
+            hideColumn(foodsCol);
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            setActive(btnAll);
+            showColumn(foodsCol);
+            showColumn(drinksCol);
+        });
+    })();
+</script>
+</body>
+</html>

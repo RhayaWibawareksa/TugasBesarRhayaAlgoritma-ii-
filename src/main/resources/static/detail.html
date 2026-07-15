@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Cafe - SeatRadar</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f9f9fb; padding: 20px; color: #333; }
+        .back-btn { display: inline-block; margin-bottom: 20px; padding: 10px 20px; background: #6c757d; color: white; text-decoration: none; border-radius: 5px; }
+        .info-box { background: white; padding: 20px; border-radius: 15px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border-left: 5px solid #25d366; }
+        .container { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+        .card { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .price { color: #2e7d32; font-weight: bold; margin: 10px 0; }
+        .wa-btn { background: #25d366; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; text-decoration: none; display: inline-block; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="back-btn">⬅ Kembali ke Daftar Cafe</a>
+
+    <h1 id="cafe-title">Memuat...</h1>
+
+    <div class="info-box">
+        <h3>Informasi Fasilitas:</h3>
+        <p>🪑 Kursi Tersedia: <strong id="seat-val">Memuat...</strong></p>
+        <p>⚡ Status Colokan: <strong id="plug-val">Memuat...</strong></p>
+    </div>
+
+    <div class="container" id="menu-container">
+        <p>Sedang memuat menu, mohon tunggu sebentar...</p>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const cafeName = urlParams.get('cafe') || 'logiccoffee';
+
+        // Mengambil data dari API backend Spring Boot
+        fetch(`http://localhost:8081/api/menu/${cafeName}`)
+            .then(res => {
+                if (!res.ok) throw new Error("Gagal mengambil data");
+                return res.json();
+            })
+            .then(data => {
+                // Formatting nama cafe
+                document.getElementById('cafe-title').innerText = "Menu " + data.cafeName.charAt(0).toUpperCase() + data.cafeName.slice(1);
+                document.getElementById('seat-val').innerText = data.kursi;
+                document.getElementById('plug-val').innerText = data.colokan;
+
+                const container = document.getElementById('menu-container');
+                container.innerHTML = '';
+                
+                if (data.menu.length === 0) {
+                    container.innerHTML = "<p>Menu tidak tersedia saat ini.</p>";
+                } else {
+                    data.menu.forEach(item => {
+                        container.innerHTML += `
+                            <div class="card">
+                                <h3>${item.namaItem}</h3>
+                                <p class="price">${item.harga}</p>
+                                <a href="${data.orderUrl}" target="_blank" class="wa-btn">Pesan via WA</a>
+                            </div>
+                        `;
+                    });
+                }
+            })
+            .catch(err => {
+                document.getElementById('menu-container').innerHTML = 
+                    `<p style="color: red;">Error: Tidak dapat terhubung ke server. Pastikan aplikasi Spring Boot sudah berjalan di port 8081.</p>`;
+            });
+    </script>
+</body>
+</html>
+
+//mvnw.cmd spring-boot:run

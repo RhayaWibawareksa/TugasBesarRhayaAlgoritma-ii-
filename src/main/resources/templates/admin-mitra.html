@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SeatRadar - Manajemen Mitra</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css" />
+    <style>
+        .admin-panel {
+            background: linear-gradient(135deg, #f8f0e8 0%, #fff9f3 100%);
+            border-radius: 30px;
+            padding: 2rem;
+            box-shadow: 0 24px 80px rgba(86, 57, 43, 0.12);
+        }
+        .section-card {
+            border: 1px solid rgba(161, 107, 73, 0.18);
+            border-radius: 24px;
+            background: #ffffff;
+            padding: 1.8rem;
+            box-shadow: 0 12px 28px rgba(115, 72, 44, 0.08);
+        }
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            color: #5b3a25;
+            margin-bottom: 1rem;
+        }
+        .form-control, .form-select {
+            border-radius: 14px;
+            border: 1px solid rgba(161, 107, 73, 0.25);
+            background: rgba(255,255,255,0.95);
+            color: #4a3527;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.04);
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #a16b49;
+            box-shadow: 0 0 0 4px rgba(161, 107, 73, 0.12);
+        }
+        .btn-coklat {
+            background: linear-gradient(135deg, #8f5d38 0%, #c98f67 100%);
+            border: none;
+            color: white;
+            border-radius: 14px;
+            box-shadow: 0 12px 26px rgba(143, 93, 56, 0.22);
+        }
+        .btn-coklat:hover {
+            background: linear-gradient(135deg, #7f4f2d 0%, #b97b58 100%);
+        }
+        .table thead {
+            background: rgba(143, 93, 56, 0.12);
+        }
+        .table tbody tr:hover {
+            background: rgba(143, 93, 56, 0.06);
+        }
+        .badge-cafe {
+            background: rgba(161, 107, 73, 0.12);
+            color: #5b3a25;
+        }
+    </style>
+</head>
+<body>
+<div class="container py-5">
+    <div class="admin-panel mb-5">
+        <div class="d-flex justify-content-between align-items-start mb-4 flex-column flex-md-row gap-3">
+            <div>
+                <p class="text-uppercase text-muted small mb-2">Super Admin Panel</p>
+                <h1 class="display-6 fw-bold">Manajemen Akun Mitra</h1>
+                <p class="text-muted">Tambahkan dan kelola akun mitra yang terkait langsung dengan kafe di database.</p>
+            </div>
+            <div>
+                <a href="#" class="btn btn-outline-brown" onclick="window.history.back(); return false;">Kembali ke Dashboard</a>
+            </div>
+        </div>
+
+        <div class="section-card mb-5">
+            <h2 class="section-title">Tambahkan Akun Mitra</h2>
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+            <form action="/admin/mitra/tambah" method="post" class="row g-3">
+                <div class="col-md-5">
+                    <label class="form-label">Username</label>
+                    <input type="text" name="username" class="form-control" placeholder="Username mitra" required />
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-control" placeholder="Password" required />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Pilih Kafe</label>
+                    <select name="cafe_id" class="form-select" required>
+                        <option value="" disabled selected>Pilih kafe</option>
+                        <option th:each="cafe : ${cafes}" th:value="${cafe.id}" th:text="${cafe.namaKafe}"></option>
+                    </select>
+                </div>
+                <div class="col-12 text-end mt-2">
+                    <button class="btn btn-coklat px-4 py-2" type="submit">Tambahkan Akun</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="section-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h2 class="section-title">Daftar Akun Mitra Aktif</h2>
+                    <p class="text-muted mb-0">Hapus akun mitra yang sudah tidak aktif atau tidak lagi valid.</p>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Username</th>
+                            <th>Kafe</th>
+                            <th>Role</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="user,iter : ${mitraUsers}">
+                            <td th:text="${iter.index + 1}"></td>
+                            <td th:text="${user.username}"></td>
+                            <td>
+                                <span class="badge badge-cafe" th:text="${cafeNames[user.cafeId] != null} ? cafeNames[user.cafeId] : 'Belum ditentukan'"></span>
+                            </td>
+                            <td><span class="badge bg-secondary">MITRA</span></td>
+                            <td>
+                                <div class="d-flex flex-column gap-2">
+                                    <form th:action="@{'/admin/mitra/hapus/' + ${user.id}}" method="post" onsubmit="return confirm('Hapus akun mitra ini?');">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Hapus Akun</button>
+                                    </form>
+
+                                    <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse" th:attr="data-bs-target='#pwForm-' + ${user.id}" aria-expanded="false" th:attrappend="aria-controls='pwForm-' + ${user.id}">Ubah Password</button>
+
+                                    <div class="collapse" th:id="${'pwForm-' + user.id}">
+                                        <form th:action="@{'/admin/mitra/update-password/' + ${user.id}}" method="post" class="d-flex gap-2 mt-2">
+                                            <input name="newPassword" type="password" class="form-control form-control-sm" placeholder="Password baru" required minlength="6" />
+                                            <button type="submit" class="btn btn-coklat btn-sm">Simpan</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${mitraUsers.empty}">
+                            <td colspan="5" class="text-center text-muted">Belum ada akun mitra terdaftar.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
